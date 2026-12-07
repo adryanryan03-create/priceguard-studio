@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7a59"/>
+      <stop offset="1" stop-color="#37d99a"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#131830" stroke="url(#g)" stroke-width="6"/>
+  <!-- gauge arc -->
+  <path d="M48 168 A84 84 0 0 1 208 168" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round"/>
+  <!-- needle -->
+  <path d="M128 168 L168 104" stroke="#eef1ff" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="128" cy="168" r="15" fill="#eef1ff"/>
+  <!-- band ticks -->
+  <path d="M62 138 l-12 6 M194 138 l12 6" stroke="#37d99a" stroke-width="8" stroke-linecap="round"/>
+</svg>

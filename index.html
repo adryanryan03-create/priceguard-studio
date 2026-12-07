@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PriceGuard Studio — Polyester Price Deviation Attestations on GenLayer</title>
+<meta name="description" content="A live explorer for PriceGuard, a GenLayer Intelligent Contract that attests whether Polyester DEX spot prices track an independent market reference — with a deterministic on-chain deviation computation in basis points and a public challenge window.">
+<style>
+  :root {
+    --bg: #0b0e1a; --panel: #131830; --panel2: #171d3d; --line: #262e57;
+    --text: #eef1ff; --muted: #9aa5d1; --accent: #ff7a59; --accent2: #37d99a;
+    --warn: #ffb454; --bad: #ff6b81;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height: 1.55; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { text-align: center; padding: 30px 0 8px; }
+  header .logo { width: 84px; height: 84px; border-radius: 20px; margin: 0 auto 14px; display: block; }
+  header h1 { font-size: 2.1rem; letter-spacing: .3px; }
+  header h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p.sub { color: var(--muted); max-width: 680px; margin: 10px auto 0; }
+  .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .pill { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 4px 12px; font-size: .82rem; }
+  .pill b { color: var(--accent2); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 26px 0 6px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: center; }
+  .stat .num { font-size: 1.7rem; font-weight: 700; color: #fff; }
+  .stat .lbl { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+  section { margin-top: 34px; }
+  section h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  section .desc { color: var(--muted); font-size: .95rem; max-width: 780px; }
+  .contract-line { font-size: .82rem; color: var(--muted); margin-top: 6px; word-break: break-all; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .card .pair { font-weight: 700; font-size: 1.15rem; margin-bottom: 8px; }
+  .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .pricebox { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .pricebox .lbl { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .4px; display: block; margin-bottom: 2px; }
+  .pricebox .val { font-size: 1.12rem; font-weight: 700; }
+  .dev { margin-top: 10px; font-size: .95rem; }
+  .dev b { font-size: 1.05rem; }
+  .src { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .85rem; }
+  .src .url { word-break: break-all; }
+  .tag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .75rem; font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .tag.ok { background: rgba(55,217,154,.15); color: var(--accent2); border: 1px solid rgba(55,217,154,.4); }
+  .tag.no { background: rgba(255,107,129,.12); color: var(--bad); border: 1px solid rgba(255,107,129,.4); }
+  .tag.warn { background: rgba(255,180,84,.12); color: var(--warn); border: 1px solid rgba(255,180,84,.4); }
+  .tag.dim { background: rgba(154,165,209,.12); color: var(--muted); border: 1px solid rgba(154,165,209,.4); }
+  .tag.big { font-size: .82rem; padding: 4px 14px; }
+  .card .meta { margin-top: 10px; color: var(--muted); font-size: .78rem; word-break: break-all; }
+  .challenge { margin-top: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+  .challenge .lbl { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .4px; display: block; margin-bottom: 4px; }
+  .empty, .loading, .error { color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; padding: 18px; margin-top: 16px; text-align: center; }
+  .error { color: var(--bad); border-color: rgba(255,107,129,.4); }
+  .howto { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-top: 16px; }
+  .howto ol { margin: 10px 0 0 20px; color: var(--text); }
+  .howto li { margin: 6px 0; }
+  .howto code { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .85em; word-break: break-all; }
+  .btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; border-radius: 10px; padding: 9px 16px; font-weight: 600; font-size: .92rem; border: none; cursor: pointer; }
+  .btn:hover { text-decoration: none; opacity: .92; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .toolbar { display: flex; justify-content: flex-end; margin-top: 18px; }
+  footer { margin-top: 46px; text-align: center; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="logo.svg" alt="PriceGuard Studio logo">
+    <h1>PriceGuard <span class="grad">Studio</span></h1>
+    <p class="sub">A GenLayer Intelligent Contract that turns “Polyester's price looks about right” into a
+      consensus-verified on-chain record: Polyester's own spot price, an independent Kraken reference price,
+      and the exact deviation between them — computed deterministically on-chain in basis points, then opened
+      to public dispute for 48 hours.</p>
+    <div class="badges">
+      <span class="pill">Network: <b>GenLayer StudioNet</b></span>
+      <span class="pill">Data: <b>live on-chain reads</b></span>
+      <span class="pill">Band: <b>500 bps (5%)</b></span>
+      <span class="pill">Contract: <b>deployed &amp; seeded</b></span>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="stat-total">…</div><div class="lbl">Price checks recorded</div></div>
+    <div class="stat"><div class="num" id="stat-inside">…</div><div class="lbl">INSIDE_BAND (≤ 500 bps)</div></div>
+    <div class="stat"><div class="num" id="stat-flagged">…</div><div class="lbl">DEVIATION_FLAGGED</div></div>
+    <div class="stat"><div class="num" id="stat-challenges">…</div><div class="lbl">Challenges filed</div></div>
+  </div>
+
+  <section>
+    <h2>Recorded price checks</h2>
+    <p class="desc">Every record below was stored only after independent GenLayer validators rendered both
+      sources — Polyester's public spot-markets page and Kraken's public ticker — re-read the prices, and
+      accepted the reading under a comparative equivalence rule (same found/not-found outcome, prices within
+      1%, same band verdict). The deviation itself is pure integer arithmetic in the contract; no LLM decides
+      the verdict.</p>
+    <p class="contract-line">PriceGuard contract (StudioNet):
+      <a href="https://explorer-studio.genlayer.com/address/0x155bb4CEd4F067fc104ee71B82c314612cC6D704" target="_blank" rel="noopener">0x155bb4CEd4F067fc104ee71B82c314612cC6D704</a></p>
+    <div class="toolbar"><button class="btn ghost" id="refresh">↻ Refresh</button></div>
+    <div id="records"><div class="loading">Reading live records from StudioNet…</div></div>
+  </section>
+
+  <section>
+    <h2>How PriceGuard works</h2>
+    <div class="howto">
+      <ol>
+        <li><b>Attest.</b> Anyone calls <code>attest_price(asset)</code> for BTC, ETH, SOL, LTC, AVAX or BCH.
+          The leader renders <a href="https://testnet.polyester.com/markets/spot" target="_blank" rel="noopener">Polyester's public markets page</a>
+          and the asset's <a href="https://api.kraken.com/0/public/Ticker?pair=XBTUSD" target="_blank" rel="noopener">Kraken public ticker</a>,
+          and an LLM reads the last price off each; validators repeat both renders and must agree.</li>
+        <li><b>Compute.</b> The contract converts the agreed prices to integer USD cents and computes
+          <code>deviation_bps = |polyester − reference| × 10000 / reference</code> deterministically.
+          ≤ 500 bps is <b>INSIDE_BAND</b>; above it, <b>DEVIATION_FLAGGED</b>. A price that cannot be read is
+          stored honestly as <b>EXTRACTION_FAILED</b>, naming the failing side.</li>
+        <li><b>Dispute.</b> For 48 hours anyone can challenge a standing check with a third public price
+          source. A second consensus round overturns the record only if the counter-source credibly shows a
+          reference price that would flip the verdict.</li>
+        <li><b>Finalize.</b> After the window, anyone can finalize the check — a purely deterministic step.
+          FINALIZED is the only state that means “this deviation measurement stood up to public dispute”.</li>
+      </ol>
+      <div class="btnrow">
+        <a class="btn" href="https://explorer-studio.genlayer.com/address/0x155bb4CEd4F067fc104ee71B82c314612cC6D704" target="_blank" rel="noopener">Contract on the StudioNet explorer</a>
+        <a class="btn ghost" href="https://github.com/adryanryan03-create/priceguard-genlayer" target="_blank" rel="noopener">Contract source (GitHub)</a>
+        <a class="btn ghost" href="https://github.com/adryanryan03-create/priceguard-studio" target="_blank" rel="noopener">This app's source</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Built on <a href="https://genlayer.com" target="_blank" rel="noopener">GenLayer</a> — the intelligence layer for the agentic economy.
+    All data on this page is read live from the StudioNet contract; nothing is cached or simulated.
+    Polyester prices are testnet prices; the reference is Kraken's public ticker.
+  </footer>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "genlayer-js": "https://esm.sh/genlayer-js@2.0.0",
+  "genlayer-js/chains": "https://esm.sh/genlayer-js@2.0.0/chains"
+} }
+</script>
+<script type="module">
+import { createClient } from "genlayer-js";
+import { studionet } from "genlayer-js/chains";
+
+const PG = "0x155bb4CEd4F067fc104ee71B82c314612cC6D704";
+const client = createClient({ chain: studionet });
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v) => { try { return Number(v); } catch { return 0; } };
+const usd = (cents) => "$" + (num(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const bps = (v) => (num(v) / 100).toFixed(2) + "% (" + num(v) + " bps)";
+const when = (ts) => { const n = num(ts); return n ? new Date(n * 1000).toISOString().replace("T", " ").slice(0, 19) + " UTC" : "—"; };
+
+async function read(fn, args = []) {
+  return client.readContract({ address: PG, functionName: fn, args });
+}
+
+function verdictTag(r) {
+  if (r.verdict === "INSIDE_BAND") return '<span class="tag ok big">✓ INSIDE_BAND</span>';
+  if (r.verdict === "DEVIATION_FLAGGED") return '<span class="tag no big">⚠ DEVIATION_FLAGGED</span>';
+  return '<span class="tag warn big">EXTRACTION_FAILED · ' + esc(r.failure_side) + '</span>';
+}
+function statusTag(r) {
+  if (r.status === "PENDING") return '<span class="tag warn">PENDING · challenge window open</span>';
+  if (r.status === "FINALIZED") return '<span class="tag ok">FINALIZED</span>';
+  if (r.status === "OVERTURNED") return '<span class="tag no">OVERTURNED</span>';
+  return '<span class="tag dim">' + esc(r.status) + '</span>';
+}
+
+async function card(r) {
+  let challengesHtml = "";
+  try {
+    const ch = await read("get_check_challenges", [String(r.check_id)]);
+    if (ch && num(ch.total) > 0) {
+      challengesHtml = ch.entries.map((c) =>
+        `<div class="challenge"><span class="lbl">Challenge #${num(c.index)} · ${c.result === "UPHELD" ? '<span class="tag no">UPHELD</span>' : '<span class="tag ok">FAILED</span>'}</span>` +
+        `${esc(c.finding)}<div class="src">Counter-source: <a class="url" href="${esc(c.counter_url)}" target="_blank" rel="noopener">${esc(c.counter_url)}</a></div></div>`
+      ).join("");
+    }
+  } catch (e) { /* challenge read is best-effort */ }
+  const prices = r.verdict === "EXTRACTION_FAILED"
+    ? `<div class="dev">A last price could not be extracted from the <b>${esc(r.failure_side)}</b> side when this check ran. No price was fabricated; the failure itself is the record.</div>`
+    : `<div class="prices">
+        <div class="pricebox"><span class="lbl">Polyester (testnet)</span><span class="val">${usd(r.polyester_price_cents)}</span></div>
+        <div class="pricebox"><span class="lbl">Kraken reference</span><span class="val">${usd(r.reference_price_cents)}</span></div>
+      </div>
+      <div class="dev">Deviation: <b>${bps(r.deviation_bps)}</b> · band 500 bps</div>`;
+  return `<div class="card">
+    <div class="pair">${esc(r.pair)}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">${verdictTag(r)} ${statusTag(r)}</div>
+    ${prices}
+    <div class="src">Polyester: <a class="url" href="${esc(r.polyester_url)}" target="_blank" rel="noopener">${esc(r.polyester_url)}</a></div>
+    <div class="src">Reference: <a class="url" href="${esc(r.reference_url)}" target="_blank" rel="noopener">${esc(r.reference_url)}</a></div>
+    ${challengesHtml}
+    <div class="meta">Check #${num(r.check_id)} · attested ${when(r.proposed_at)} · challenge deadline ${when(r.challenge_deadline)} · challenges: ${num(r.challenge_count)} · submitted by ${esc(r.submitter)}</div>
+  </div>`;
+}
+
+async function load() {
+  const el = document.getElementById("records");
+  try {
+    const count = num(await read("get_check_count"));
+    const chTotal = num(await read("get_challenge_count"));
+    document.getElementById("stat-total").textContent = count;
+    document.getElementById("stat-challenges").textContent = chTotal;
+    if (count === 0) {
+      document.getElementById("stat-inside").textContent = 0;
+      document.getElementById("stat-flagged").textContent = 0;
+      el.innerHTML = '<div class="empty">No price checks recorded yet.</div>';
+      return;
+    }
+    const list = await read("list_checks", ["0", String(Math.min(count, 100))]);
+    const entries = (list.entries || []).slice().reverse();
+    let inside = 0, flagged = 0;
+    for (const e of entries) {
+      if (e.verdict === "INSIDE_BAND") inside++;
+      if (e.verdict === "DEVIATION_FLAGGED") flagged++;
+    }
+    document.getElementById("stat-inside").textContent = inside;
+    document.getElementById("stat-flagged").textContent = flagged;
+    const cards = [];
+    for (const e of entries) {
+      const full = await read("get_check", [String(e.check_id)]);
+      cards.push(await card(full));
+    }
+    el.innerHTML = '<div class="cards">' + cards.join("") + "</div>";
+  } catch (err) {
+    el.innerHTML = '<div class="error">Could not read the contract right now: ' + esc(err && err.message ? err.message : err) + "</div>";
+  }
+}
+
+document.getElementById("refresh").addEventListener("click", load);
+load();
+</script>
+</body>
+</html>
