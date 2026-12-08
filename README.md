@@ -7,8 +7,8 @@ in basis points — computed deterministically on-chain — with a 48-hour
 public challenge window before finalization.
 
 - **Live app:** https://adryanryan03-create.github.io/priceguard-studio/
-- **Contract (StudioNet):** `0x155bb4CEd4F067fc104ee71B82c314612cC6D704`
-- **Explorer:** https://explorer-studio.genlayer.com/address/0x155bb4CEd4F067fc104ee71B82c314612cC6D704
+- **Contract (StudioNet):** `0xABbd7ACd0677229E240E246633f8652dFf64c86F`
+- **Explorer:** https://explorer-studio.genlayer.com/address/0xABbd7ACd0677229E240E246633f8652dFf64c86F
 - **Contract source:** https://github.com/adryanryan03-create/priceguard-genlayer
 
 The page is a single static `index.html` (plus `logo.svg`). It reads the

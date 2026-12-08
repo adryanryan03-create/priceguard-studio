@@ -98,7 +98,7 @@
       1%, same band verdict). The deviation itself is pure integer arithmetic in the contract; no LLM decides
       the verdict.</p>
     <p class="contract-line">PriceGuard contract (StudioNet):
-      <a href="https://explorer-studio.genlayer.com/address/0x155bb4CEd4F067fc104ee71B82c314612cC6D704" target="_blank" rel="noopener">0x155bb4CEd4F067fc104ee71B82c314612cC6D704</a></p>
+      <a href="https://explorer-studio.genlayer.com/address/0xABbd7ACd0677229E240E246633f8652dFf64c86F" target="_blank" rel="noopener">0xABbd7ACd0677229E240E246633f8652dFf64c86F</a></p>
     <div class="toolbar"><button class="btn ghost" id="refresh">↻ Refresh</button></div>
     <div id="records"><div class="loading">Reading live records from StudioNet…</div></div>
   </section>
@@ -122,7 +122,7 @@
           FINALIZED is the only state that means “this deviation measurement stood up to public dispute”.</li>
       </ol>
       <div class="btnrow">
-        <a class="btn" href="https://explorer-studio.genlayer.com/address/0x155bb4CEd4F067fc104ee71B82c314612cC6D704" target="_blank" rel="noopener">Contract on the StudioNet explorer</a>
+        <a class="btn" href="https://explorer-studio.genlayer.com/address/0xABbd7ACd0677229E240E246633f8652dFf64c86F" target="_blank" rel="noopener">Contract on the StudioNet explorer</a>
         <a class="btn ghost" href="https://github.com/adryanryan03-create/priceguard-genlayer" target="_blank" rel="noopener">Contract source (GitHub)</a>
         <a class="btn ghost" href="https://github.com/adryanryan03-create/priceguard-studio" target="_blank" rel="noopener">This app's source</a>
       </div>
@@ -146,7 +146,7 @@
 import { createClient } from "genlayer-js";
 import { studionet } from "genlayer-js/chains";
 
-const PG = "0x155bb4CEd4F067fc104ee71B82c314612cC6D704";
+const PG = "0xABbd7ACd0677229E240E246633f8652dFf64c86F";
 const client = createClient({ chain: studionet });
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
